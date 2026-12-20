@@ -1,0 +1,47 @@
+using System;
+
+namespace SeaFishing
+{
+    [Serializable]
+    public sealed class FishingRules
+    {
+        public FishSpecies[] species;
+        public QuestRule[] quests;
+        public int netInterval;
+        public UpgradeTier[] netCapacity, netDepth;
+        public CabinTier[] cabins;
+        public int capacity;
+        public float firstFishDepth;
+        public float minimumDepth;
+        public float maximumDepth;
+        public float sinkSpeed;
+        public float riseSpeed;
+        public float hookSpeed;
+        public UpgradeRules upgrades;
+        public float powerCycleSeconds;
+        public int fishPerCast;
+    }
+
+    [Serializable]
+    public sealed class CabinTier
+    {
+        public int price, capacityLevel, depthLevel;
+    }
+
+    [Serializable]
+    public sealed class FishSpecies
+    {
+        public string id;
+        public string displayName;
+        public int price;
+        public string rarity;
+        public int massGrams;
+        public int spawnWeight;
+        public int width;
+        public bool netAllowed;
+        public float minDepth;
+        public float preferredMin, preferredMax;
+        public float maxDepth;
+        public string spritePath;
+    }
+}

@@ -29,6 +29,7 @@ namespace SeaFishing
         public float HookX { get; private set; } = LaneWidth / 2;
         public int Caught { get; private set; }
         public event Action<int> CastFinished;
+        internal event Action<FishSpecies> Hooked;
 
         public int Capacity => (int)Upgrades.Value(UpgradeKind.CatchCapacity);
         internal FishingUpgrades Upgrades { get; }
@@ -63,6 +64,14 @@ namespace SeaFishing
             float step = (TargetDepth - rules.firstFishDepth) / rules.fishPerCast;
             // На мелководье соседние по вертикали рыбы плавают в разных секторах.
             int columns = Mathf.Clamp(Mathf.CeilToInt(42f / step), 1, 4);
+            // Пятый сектор оставляет рыбе проход по центру при плотном забросе.
+            if (columns == 4)
+            {
+                columns = 5;
+                foreach (var species in rules.species)
+                    if (species.minDepth <= TargetDepth && species.width >= LaneWidth / 5)
+                        columns = 4;
+            }
             int offset = UnityEngine.Random.Range(0, columns);
             for (int index = 0; index < rules.fishPerCast; index++)
             {
@@ -83,7 +92,7 @@ namespace SeaFishing
                     Right = right,
                     Depth = depth,
                     Species = species,
-                    Speed = UnityEngine.Random.Range(40f, 100f) * (index % 2 == 0 ? 1 : -1)
+                    Speed = UnityEngine.Random.Range(40f, 100f) * species.SwimMultiplier * (index % 2 == 0 ? 1 : -1)
                 });
             }
             Phase = CastPhase.Sink;
@@ -140,6 +149,7 @@ namespace SeaFishing
 
                 fish.Caught = true;
                 Caught++;
+                Hooked?.Invoke(fish.Species);
                 if (Caught >= capacity)
                     break;
             }
